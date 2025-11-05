@@ -264,7 +264,3 @@ GDC provides intelligent Go module analysis with proxy integration and CGO detec
    - **Potentially Incompatible (CPU feature detection - may be x86-specific)**: CPU detection libraries
    - **Potentially Incompatible (Assembly code - architecture-specific)**: Architecture-specific assembly code
    - **Potentially Incompatible (Known issues with ARM64)**: Known ARM64 compatibility issues
-
-## Development
-
-For development information, see [DEVELOPMENT.md](DEVELOPMENT.md).
