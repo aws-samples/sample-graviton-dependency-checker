@@ -1,0 +1,60 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.1.2'
+    id 'io.spring.dependency-management' version '1.1.2'
+}
+
+group = 'com.example'
+version = '1.0.0'
+sourceCompatibility = '17'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-web:3.5.5'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa:3.5.5'
+    implementation 'org.springframework.boot:spring-boot-starter-security:3.5.5'
+    implementation 'com.h2database:h2:2.2.220'
+    implementation 'org.postgresql:postgresql:42.6.0'
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.15.2'
+    implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.15.2'
+    implementation 'org.apache.commons:commons-lang3:3.12.0'
+    implementation 'com.google.guava:guava:32.1.1-jre'
+    implementation 'org.apache.commons:commons-collections4:4.4'
+    implementation 'org.apache.httpcomponents.client5:httpclient5:5.2.1'
+    implementation 'com.squareup.okhttp3:okhttp:4.11.0'
+    implementation 'org.ehcache:ehcache:3.10.8'
+    implementation 'com.github.ben-manes.caffeine:caffeine:3.1.6'
+    implementation 'ch.qos.logback:logback-classic:1.4.8'
+    implementation 'org.slf4j:slf4j-api:2.0.7'
+    
+    implementation 'net.java.dev.jna:jna:5.13.0'
+    implementation 'net.java.dev.jna:jna-platform:5.13.0'
+    implementation 'org.xerial:sqlite-jdbc:3.42.0.0'
+    implementation 'org.lz4:lz4-java:1.8.0'
+    implementation 'org.xerial.snappy:snappy-java:1.1.10.1'
+    
+    implementation 'org.lwjgl:lwjgl:3.3.2'
+    implementation 'org.lwjgl:lwjgl-opengl:3.3.2'
+    implementation 'io.netty:netty-transport-native-epoll:4.1.94.Final'
+    implementation 'org.rocksdb:rocksdbjni:8.3.2'
+    implementation 'org.apache.hadoop:hadoop-common:3.3.6'
+    implementation 'org.apache.pdfbox:pdfbox:3.0.0'
+    implementation 'com.twelvemonkeys.imageio:imageio-jpeg:3.9.4'
+    runtimeOnly 'mysql:mysql-connector-java:8.0.33'
+    
+    developmentOnly 'org.springframework.boot:spring-boot-devtools'
+    annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
+    
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.9.3'
+    testImplementation 'org.mockito:mockito-core:5.4.0'
+    testImplementation 'org.testcontainers:junit-jupiter:1.18.3'
+    testImplementation 'org.testcontainers:postgresql:1.18.3'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}

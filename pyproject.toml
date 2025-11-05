@@ -1,0 +1,85 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "graviton-dependency-checker"
+version = "1.0.0"
+description = "ARM64 compatibility checker for Python, Node.js, Java, .NET, and Go dependencies"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [
+    {name = "GDC Team", email = "gdc@example.com"}
+]
+keywords = ["arm64", "aarch64", "compatibility", "dependencies", "graviton"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: System :: Systems Administration",
+    "Topic :: Utilities"
+]
+requires-python = ">=3.10"
+dependencies = [
+    "requests>=2.25.0",
+    "defusedxml>=0.7.0",
+    "chardet>=3.0.0"
+]
+
+[project.optional-dependencies]
+mcp = [
+    "mcp>=0.1.0"
+]
+dev = [
+    "pytest>=6.0",
+    "pytest-cov>=2.0",
+    "black>=21.0",
+    "flake8>=3.8",
+    "mypy>=0.800"
+]
+
+[project.urls]
+Homepage = "https://github.com/example/graviton-dependency-checker"
+Repository = "https://github.com/example/graviton-dependency-checker"
+Documentation = "https://github.com/example/graviton-dependency-checker#readme"
+"Bug Tracker" = "https://github.com/example/graviton-dependency-checker/issues"
+
+[project.scripts]
+gdc = "gdc.main:main"
+gdc-mcp-server = "gdc.mcp_server:main"
+
+[tool.setuptools.packages.find]
+include = ["gdc*"]
+
+[tool.setuptools.package-data]
+gdc = ["*.py"]
+
+[tool.black]
+line-length = 100
+target-version = ['py310', 'py311', 'py312']
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+disallow_untyped_decorators = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_no_return = true
+warn_unreachable = true
+strict_equality = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py", "*_test.py"]
+addopts = "--cov=gdc --cov-report=term-missing --cov-report=html"
