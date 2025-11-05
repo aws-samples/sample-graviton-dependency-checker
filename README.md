@@ -2,15 +2,9 @@
 
 Graviton Dependency Checker (GDC) is a static analyser that retrieves metadata from dependency registries and determines arm64 compatibility.
 
-- **Multi-language support**:
-  - **Python**: Pinned version checking, PEP 427 wheel tag parsing, binary dependency detection
-  - **Node.js**: Prebuilt ARM64 binary verification, node-pre-gyp path analysis, GitHub releases checking
-  - **Java**: JAR content inspection, architecture-specific classifier detection, Maven Central artifact analysis
-  - **.NET**: Enhanced metadata analysis, intelligent compatibility scoring, multi-API NuGet integration with RID detection
-  - **Go**: Module proxy integration, CGO detection, standard library identification, pure Go package analysis
+- **Multi-language support**: Python, Node.js, Java, .NET, Go
 - **Registry integration**: Queries PyPI, npm, Maven Central, NuGet, and Go module proxy APIs with comprehensive metadata extraction
 - **Detailed reporting**: Generates CSV reports with compatibility status and version-specific information
-- **Network resilience**: Handles API timeouts and errors with exponential backoff and retry logic
 
 ## Pre-requisites
 
