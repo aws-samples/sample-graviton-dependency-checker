@@ -1,6 +1,6 @@
 # Graviton Dependency Checker (GDC)
 
-Graviton Dependency Checker (GDC) is a static analyser that retrieves metadata from dependency registries and determines arm64 compatibility.
+Graviton Dependency Checker (GDC) is a static analyser that retrieves metadata from dependency registries to deliver arm64 compatibility assessments. It reduces the time and effort required for manual compatibility check of your dependencies. While GDC streamlines the initial evaluation process, it is essential to conduct thorough testing of your applications in an arm64 environment (i.e., Graviton instance) to verify runtime performance and identify potential issues such as performance degradation or unexpected behavior.
 
 - **Multi-language support**: Python, Node.js, Java, .NET (C#), Go
 - **Registry integration**: Queries PyPI, npm, Maven Central, NuGet, and Go module proxy APIs with comprehensive metadata extraction
@@ -9,7 +9,7 @@ Graviton Dependency Checker (GDC) is a static analyser that retrieves metadata f
 ## Pre-requisites
 
 - Python 3.10+
-- Firewall allows access to PyPI, npm, Maven Central, NuGet, and Go module proxy APIs
+- Firewall allows access to dependency registries and GitHub: pypi.org, npmjs.org, maven.org, nuget.org, golang.org, goproxy.io, goproxy.cn, github.com
 
 ## Using GDC as a CLI Tool
 
