@@ -2,7 +2,7 @@
 
 Graviton Dependency Checker (GDC) is a static analyser that retrieves metadata from dependency registries and determines arm64 compatibility.
 
-- **Multi-language support**: Python, Node.js, Java, .NET, Go
+- **Multi-language support**: Python, Node.js, Java, .NET (C#), Go
 - **Registry integration**: Queries PyPI, npm, Maven Central, NuGet, and Go module proxy APIs with comprehensive metadata extraction
 - **Detailed reporting**: Generates CSV reports with compatibility status and version-specific information
 
@@ -145,13 +145,13 @@ GDC provides comprehensive Python package analysis with advanced wheel parsing a
 2. **Queries PyPI API** at `https://pypi.org/pypi/{package}/json` for each package
 3. **Handles pinned versions**: Checks specific versions when pinned (==1.2.3) instead of just latest
 4. **Advanced wheel tag parsing**: Implements PEP 427 wheel naming convention to properly parse:
-   - Platform tags: `macosx_11_0_arm64`, `linux_aarch64`, `win_arm64`
-   - ABI tags: `none`, `abi3`, `cp39m`
-   - Python tags: `py3`, `cp39`, `pp38`
+   - Platform tags: `macosx_11_0_arm64`, `macosx_12_0_arm64`, `macosx_13_0_arm64`, `macosx_14_0_arm64`, `linux_aarch64`, `win_arm64`
+   - ABI tags: `none`, `abi3`
+   - Python tags: `py2.py3-none-any`, `py3-none-any`
 5. **Binary dependency detection**: Analyzes multiple indicators:
-   - Package descriptions for keywords like 'C extension', 'Cython', 'native'
+   - Package descriptions for keywords like 'C extension', 'Cython', 'native', 'compiled', 'binary', 'fortran', 'c++', 'cpp', 'cuda', 'opencl', 'blas', 'lapack'
    - Distribution types (source vs binary wheels)
-   - Dependencies on binary packages (numpy, scipy, etc.)
+   - Dependencies on binary packages (numpy, scipy, pandas, pillow, opencv, tensorflow, torch)
 6. **Categories**:
    - **Compatible (ARM64 wheels available)**: Native ARM64 wheels confirmed for the specific version
    - **Compatible (Pure Python)**: Universal wheels with no binary dependencies
@@ -163,36 +163,40 @@ GDC provides comprehensive Python package analysis with advanced wheel parsing a
 ### Node.js
 GDC performs deep analysis of npm packages including prebuilt binary verification:
 
-1. **Extracts dependencies** from both `dependencies` and `devDependencies` sections
+1. **Extracts dependencies** from both `dependencies` and `devDependencies` sections in package.json
 2. **Queries npm registry** at `https://registry.npmjs.org/{package}` for package metadata
 3. **Detects native code indicators**:
-   - Presence of `binding.gyp` files (node-gyp builds)
+   - Presence of `gypfile` or `binding.gyp` files (node-gyp builds)
    - Build scripts in package.json (`install`, `preinstall`, `postinstall`)
    - Dependencies on native build tools (`node-gyp`, `prebuild`, `prebuild-install`)
 4. **Verifies prebuilt ARM64 binaries**:
-   - Analyzes node-pre-gyp configuration and binary paths
-   - Checks GitHub releases for ARM64 assets
-   - Validates binary availability via HEAD requests
+   - Analyzes node-pre-gyp configuration and binary paths for ARM64 indicators (`arm64`, `aarch64`, `{target_arch}`, `{arch}`)
+   - Checks GitHub releases for ARM64 assets (darwin-arm64, linux-arm64)
+   - Validates binary availability via HEAD requests to constructed download URLs
 5. **Checks platform restrictions** in package metadata for CPU/OS limitations
 6. **Categories**:
    - **Compatible (Pure JavaScript)**: No native code detected
    - **Compatible (Prebuilt ARM64 binaries available)**: Native code with confirmed ARM64 binaries
    - **Manual Verification Required (Native code - verify ARM64 compilation)**: Native code requiring manual ARM64 verification
-   - **Potentially Incompatible (CPU/OS restrictions)**: Explicit platform restrictions
+   - **Potentially Incompatible (CPU restrictions)**: Explicit CPU architecture restrictions excluding ARM64
+   - **Potentially Incompatible (OS restrictions)**: Explicit OS restrictions
 
 ### Java
-GDC provides advanced Java package analysis with JAR inspection and classifier detection:
+GDC provides advanced Java package analysis with fast heuristic-based approach:
 
-1. **Parses XML/Gradle syntax** to extract `groupId:artifactId` dependencies
-2. **Queries Maven Central API** at `https://search.maven.org/solrsearch/select` for package information
-3. **Checks architecture-specific classifiers**:
-   - Searches for ARM64 classifiers: `linux-aarch64`, `osx-aarch64`, `darwin-aarch64`
-   - Identifies native classifiers: `natives-`, `native-`, `jni-`
-   - Extracts architecture information from classifier names
-4. **JAR content analysis**:
-   - Inspects JAR size and structure for native library indicators
-   - Uses heuristics to identify packages with native dependencies
-   - Analyzes package names for JNI/native patterns
+1. **Parses XML/Gradle syntax** to extract `groupId:artifactId` dependencies from pom.xml and build.gradle files
+2. **Queries Maven Central APIs** with multiple fallback methods:
+   - Maven Metadata XML: `https://repo1.maven.org/maven2/{group_path}/{artifact}/maven-metadata.xml`
+   - Maven Central Search API: `https://search.maven.org/solrsearch/select`
+   - Maven Central GAV API for version information
+3. **Fast offline classification** using comprehensive package database:
+   - Pure Java packages (Spring Framework, Apache Commons, Jackson, logging frameworks, testing frameworks, database drivers)
+   - Known ARM64-compatible native libraries (JNA, SQLite JDBC, LZ4, Snappy, Netty, RocksDB, Zstd)
+   - Native libraries requiring verification (Netty native transports, LWJGL, Hadoop, HBase, Cassandra)
+4. **Heuristic classification** for unknown packages:
+   - Analyzes package names for native library indicators (`native`, `jni`, `lwjgl`, `opencv`, etc.)
+   - Identifies enterprise/commercial packages requiring verification
+   - Conservative approach for unknown packages
 5. **Categories**:
    - **Compatible (Pure Java bytecode)**: Standard platform-independent bytecode (only for explicitly verified packages)
    - **Compatible (Known ARM64-compatible native library)**: Explicitly verified ARM64-compatible native libraries
@@ -204,50 +208,49 @@ GDC provides advanced Java package analysis with JAR inspection and classifier d
 ### .NET
 GDC implements .NET package analysis with intelligent metadata inference:
 
-1. **Parses project files** (.csproj, .fsproj, .vbproj) to extract PackageReference elements
+1. **Parses project files** (.csproj, .fsproj, .vbproj) to extract PackageReference elements with robust encoding detection
 2. **Multi-layered NuGet API analysis**:
    - Package index API: `https://api.nuget.org/v3-flatcontainer/{package}/index.json`
    - Gallery API: `https://api.nuget.org/v3/registration5-gz-semver2/{package}/{version}.json`
    - Package manifest: `https://api.nuget.org/v3-flatcontainer/{package}/{version}/{package}.nuspec`
 3. **Compatibility assessment**:
-   - **Whitelist verification**: Explicit list of verified ARM64-compatible packages
-   - **Metadata analysis**: Target framework analysis, dependency compatibility scoring
-   - **Runtime identifier detection**: Explicit ARM64 RID support verification
+   - **Whitelist verification**: Explicit list of verified ARM64-compatible packages (Microsoft packages, popular third-party packages)
+   - **Enhanced metadata analysis**: Target framework analysis, dependency compatibility scoring
+   - **Runtime identifier detection**: Explicit ARM64 RID support verification (`win-arm64`, `linux-arm64`, `osx-arm64`)
    - **Package characteristics analysis**: Name patterns, descriptions, and platform indicators
-4. **Intelligent scoring system** (0.0-1.0 compatibility confidence):
-   - **Target frameworks** (40% weight): Modern .NET (5.0+), .NET Standard compatibility
-   - **Dependencies** (30% weight): Known compatible dependencies vs. native/platform-specific ones
-   - **Package characteristics** (20% weight): Cross-platform indicators, Microsoft packages
-   - **Runtime identifiers** (10% weight): Explicit ARM64 RID support detection
+4. **Intelligent scoring system**:
+   - **Target frameworks**: Modern .NET (5.0+, 6.0+, 7.0+, 8.0+), .NET Standard 2.0+, .NET Core 3.0+
+   - **Dependencies**: Known compatible dependencies vs. native/platform-specific ones
+   - **Package characteristics**: Cross-platform indicators, Microsoft packages, negative indicators (win32, native, interop)
+   - **Runtime identifiers**: Explicit ARM64 RID support detection
 5. **Categories**:
-   - **Compatible**: Whitelist verified or high confidence (≥0.8) metadata analysis
-   - **Likely Compatible**: Good confidence (≥0.6) based on modern frameworks and dependencies
-   - **Likely Incompatible**: Low confidence (≥0.3) due to platform-specific indicators
+   - **Compatible**: Whitelist verified or high confidence metadata analysis
+   - **Likely Compatible**: Good confidence based on modern frameworks and dependencies
+   - **Likely Incompatible**: Low confidence due to platform-specific indicators
    - **Manual Verification Required**: Insufficient metadata or analysis failures
 
 ### Go
 GDC provides intelligent Go module analysis with proxy integration and CGO detection:
 
-1. **Parses Go module files** (go.mod, go.sum) to extract module dependencies and versions
+1. **Parses Go module files** (go.mod, go.sum) to extract module dependencies and versions with validation
 2. **Queries Go module proxy** at multiple endpoints (`proxy.golang.org`, `goproxy.io`, `goproxy.cn`) for module metadata
 3. **Standard library identification**:
    - Recognizes Go standard library packages as fully ARM64 compatible
-   - Identifies stdlib patterns: no domain names, `cmd/` prefix, common stdlib packages
-4. **CGO and native dependency detection**:
-   - Maintains database of known CGO-dependent packages (database drivers, crypto libraries)
-   - Analyzes package names for native code indicators (`sqlite`, `mysql`, `crypto`)
-   - Identifies packages that may use architecture-specific optimizations
+   - Identifies stdlib patterns: simple names (fmt, os, io), `cmd/` prefix, archive/, bufio, crypto/, etc.
+4. **Known package database**:
+   - Maintains curated list of popular ARM64-compatible Go packages (Gin, Gorilla Mux, Echo, Logrus, Cobra, Viper, Zap, Testify, Protobuf, gRPC, Redis, GORM, database drivers, cloud SDKs)
+   - Tracks packages with known ARM64 compatibility issues (purego, cpuid, Intel-specific libraries)
+   - CGO-dependent packages requiring special attention (sqlite3, mysql, postgres drivers)
 5. **Architecture-specific pattern detection**:
    - Scans package names for x86-specific indicators (`x86`, `amd64`, `intel`, `sse`, `avx`)
-   - Detects CPU feature detection libraries (`cpuid`, `cpu-features`)
+   - Detects CPU feature detection libraries (`cpuid`, `cpu-features`, `arch-detect`)
    - Identifies assembly code packages (`asm`, `assembly`, `simd`)
-6. **Known package database**:
-   - Maintains curated list of popular ARM64-compatible Go packages
-   - Tracks packages with known ARM64 compatibility issues
-   - Provides special handling for major ecosystem packages (Gin, Cobra, GORM, etc.)
+6. **Heuristic assessment** for unknown packages:
+   - Database drivers requiring CGO ARM64 verification (`sqlite`, `mysql`, `postgres`, `oracle`)
+   - Crypto/compression packages requiring ARM64 optimization verification
+   - GitHub and golang.org packages requiring manual verification
 7. **Categories**:
    - **Compatible (Go standard library)**: Go standard library packages (fully ARM64 compatible)
-   - **Compatible (Pure Go package)**: Pure Go code with no native dependencies (only for explicitly verified packages)
    - **Compatible (Known ARM64-compatible package)**: Explicitly verified ARM64-compatible packages
    - **Manual Verification Required (CGO package - verify native dependencies)**: CGO packages requiring native dependency verification
    - **Manual Verification Required (Database driver - verify CGO ARM64 support)**: Database drivers requiring CGO ARM64 verification
