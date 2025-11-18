@@ -19,7 +19,7 @@ pydantic==1.10.8
 urllib3==2.0.3
 certifi==2023.5.7
 
-django==4.2.1
+django==4.2.26
 celery==5.3.0
 redis==4.5.5
 boto3==1.26.137
